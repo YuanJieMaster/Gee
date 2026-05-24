@@ -14,9 +14,20 @@ func main() {
 	// to see how GoLand suggests fixing it.
 	s := "gopher"
 	fmt.Printf("Hello and welcome, %s!\n", s)
-
-	http.HandleFunc("/", indexHandler)
+	//http.HandleFunc("/", indexHandler)
+	http.Handle("/", handler{name: "index"})
 	log.Fatal(http.ListenAndServe(":8000", nil))
+}
+
+type handler struct {
+	name string
+}
+
+func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("Handler:" + h.name)
+	for k, v := range r.Header {
+		fmt.Fprintf(w, "Header[%s]:%s\n", k, v)
+	}
 }
 
 func indexHandler(w http.ResponseWriter, r *http.Request) {
