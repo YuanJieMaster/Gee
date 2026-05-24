@@ -14,24 +14,26 @@ func main() {
 	// to see how GoLand suggests fixing it.
 	s := "gopher"
 	fmt.Printf("Hello and welcome, %s!\n", s)
-	//http.HandleFunc("/", indexHandler)
-	http.Handle("/", handler{name: "index"})
-	log.Fatal(http.ListenAndServe(":8000", nil))
+	log.Fatal(http.ListenAndServe(":8000", engine{name: "first"}))
 }
 
-type handler struct {
+type engine struct {
 	name string
 }
 
-func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("Handler:" + h.name)
-	for k, v := range r.Header {
-		fmt.Fprintf(w, "Header[%s]:%s\n", k, v)
+func (e engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("Engine:" + e.name)
+	path := r.URL.Path
+	switch path {
+	case "/":
+		fmt.Fprintf(w, "index")
+	case "/hello":
+		for k, v := range r.Header {
+			fmt.Fprintf(w, "Header[%s]:%s\n", k, v)
+		}
+	default:
+		fmt.Fprintf(w, "Not Found:%s\n", path)
 	}
-}
-
-func indexHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("index")
 }
 
 //TIP See GoLand help at <a href="https://www.jetbrains.com/help/go/">jetbrains.com/help/go/</a>.
