@@ -39,12 +39,11 @@ func (e *Engine) Run(addr string) {
 func (e *Engine) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path
 	method := r.Method
-	handler := e.router[method+"-"+path]
 	// 解决路由表中查不到的情况
-	if handler == nil {
-		fmt.Println("404 Not Found")
-	} else {
+	if handler, ok := e.router[method+"-"+path]; ok {
 		handler(w, r)
+	} else {
+		fmt.Println("404 Not Found")
 	}
 }
 
